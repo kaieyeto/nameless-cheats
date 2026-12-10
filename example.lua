@@ -1,5 +1,7 @@
-local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/kaieyeto/nameless-cheats/refs/heads/main/ui-library"))() or getgenv().Library
+--load it first then get it to read getgenv or it won't work
 
+loadstring(game:HttpGet("https://raw.githubusercontent.com/kaieyeto/nameless-cheats/refs/heads/main/ui-library"))()
+local Library = getgenv().Library
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
@@ -7,7 +9,6 @@ local VirtualUser = game:GetService("VirtualUser")
 local Lighting = game:GetService("Lighting")
 local TeleportService = game:GetService("TeleportService")
 local Workspace = game:GetService("Workspace")
-
 local LocalPlayer = Players.LocalPlayer
 local Camera = Workspace.CurrentCamera
 
