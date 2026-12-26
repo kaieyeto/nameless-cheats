@@ -1,10 +1,3 @@
---[[
-    Nameless Enhancements UI Library
-    Adapted from the user-supplied upstream ui-library source.
-    Branding additions: full sidebar title, dedicated storage namespace,
-    embedded Legacy/Beta logo assets, and click-to-switch logo selection.
-    Original library functionality and compatibility APIs are retained.
-]]
 if getgenv().Library then
     getgenv().Library:Unload()
 end
@@ -343,22 +336,22 @@ local Library; do
 
     local Themes = {
         Preset = {
-            ["Background"] = Color3.fromRGB(14, 13, 14),
-            ["SectionBackground"] = Color3.fromRGB(22, 20, 24),
-            ["OtherBackgrounds"] = Color3.fromRGB(36, 32, 39),
-            ["LowContrast"] = Color3.fromRGB(33, 29, 36),
-            ["Outline"] = Color3.fromRGB(41, 37, 45),
-            ["HighContrast"] = Color3.fromRGB(78, 72, 84),
+            ["Background"] = Color3.fromRGB(14, 14, 14),
+            ["SectionBackground"] = Color3.fromRGB(22, 22, 22),
+            ["OtherBackgrounds"] = Color3.fromRGB(36, 36, 36),
+            ["LowContrast"] = Color3.fromRGB(33, 33, 33),
+            ["Outline"] = Color3.fromRGB(41, 41, 41),
+            ["HighContrast"] = Color3.fromRGB(78, 78, 78),
 
             ["Inactive"] = Color3.fromRGB(118, 116, 122),
             ["Unselected"] = Color3.fromRGB(165, 164, 165),
             ["Placeholder"] = Color3.fromRGB(185, 185, 185),
             ["TextColor"] = Color3.fromRGB(255, 255, 255),
 
-            ["Accent"] = Color3.fromRGB(209, 37, 109),
+            ["Accent"] = Color3.fromRGB(190, 190, 190),
 
-            ["Warning"] = Color3.fromRGB(255, 196, 64),
-            ["Danger"] = Color3.fromRGB(255, 72, 72),
+            ["Warning"] = Color3.fromRGB(210, 210, 210),
+            ["Danger"] = Color3.fromRGB(145, 145, 145),
         },
         Order = {"Accent", "Background", "SectionBackground", "OtherBackgrounds", "LowContrast", "Outline", "HighContrast", "Inactive", "Unselected", "Placeholder", "TextColor", "Warning", "Danger"},
         Utility = {},
@@ -7374,14 +7367,14 @@ end})
             end
 
             Library.SyntaxColors = {
-                Keyword = Color3.fromRGB(249, 117, 131),
-                Operator = Color3.fromRGB(249, 117, 131),
-                Number = Color3.fromRGB(121, 184, 255),
-                Constant = Color3.fromRGB(121, 184, 255),
-                Builtin = Color3.fromRGB(121, 184, 255),
-                String = Color3.fromRGB(158, 203, 255),
-                Function = Color3.fromRGB(179, 146, 240),
-                Self = Color3.fromRGB(179, 146, 240),
+                Keyword = Color3.fromRGB(210, 210, 210),
+                Operator = Color3.fromRGB(175, 175, 175),
+                Number = Color3.fromRGB(225, 225, 225),
+                Constant = Color3.fromRGB(195, 195, 195),
+                Builtin = Color3.fromRGB(180, 180, 180),
+                String = Color3.fromRGB(160, 160, 160),
+                Function = Color3.fromRGB(240, 240, 240),
+                Self = Color3.fromRGB(205, 205, 205),
                 Comment = Color3.fromRGB(106, 115, 125),
             }
 
