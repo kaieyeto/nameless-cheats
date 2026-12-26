@@ -1,4 +1,3 @@
-
 -- not sure if anyone will see ts
 
 local LIB_URL = "https://raw.githubusercontent.com/kaieyeto/nameless-cheats/refs/heads/main/library.lua"
