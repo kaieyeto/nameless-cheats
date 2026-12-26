@@ -244,8 +244,8 @@ local Library; do
         CustomCursor = true,
         Premium = false,
         Paid = false,
-        PremiumText = "Go to <accent>https://solixhub.com/free</accent> to buy a key for just $1.99 to get access to this feature.",
-        PaidText = "Go to <accent>https://solixhub.com/free</accent> to buy a key for just $1.99 to get access to this feature.",
+        PremiumText = "Contact <accent>Nameless Enhancements</accent> to get a key and access this feature.",
+        PaidText = "Contact <accent>Nameless Enhancements</accent> to get a key and access this feature.",
 
         Dragging = false;
         Drags = {};
@@ -268,9 +268,9 @@ local Library; do
     };
 
     Library.__index = Library;
-    -- Keep this marker in sync with solixrivals CDN gate (solix_ui_build_20).
-    Library.SolixUiBuild = "solix_ui_build_20"
-    Library._solix_ui_build = "solix_ui_build_20"
+    -- Keep this marker in sync with the existing CDN gate (solix_ui_build_20).
+    Library.NEUiBuild = "solix_ui_build_20"
+    Library._ne_ui_build = "solix_ui_build_20"
     getgenv().Library = Library
 
     for _, Path in Library.Folders do
@@ -10684,7 +10684,7 @@ end})
                     if not Response or Response.StatusCode ~= 200 or type(Response.Body) ~= "string" or #Response.Body < 32 then
                         return nil
                     end
-                    local Path = (Library.Directory or "solix") .. "/CloudAvatar_" .. tostring(string.len(Url)) .. "_" .. string.gsub(string.sub(Url, -24), "[^%w]", "") .. ".png"
+                    local Path = (Library.Directory or "ne") .. "/CloudAvatar_" .. tostring(string.len(Url)) .. "_" .. string.gsub(string.sub(Url, -24), "[^%w]", "") .. ".png"
                     writefile(Path, Response.Body)
                     return getcustomasset(Path)
                 end)
@@ -10710,9 +10710,9 @@ end})
                 Cfg.OrderCount += 1
 
                 Config.Name = tostring(Config.Name or Config.Title or "Config")
-                Config.Creator = tostring(Config.Creator or Config.Author or "Unknown Solix User")
-                if Config.Creator == "" or Config.Creator == "You" or Config.Creator == "Solix creator" then
-                    Config.Creator = "Unknown Solix User"
+                Config.Creator = tostring(Config.Creator or Config.Author or "Unknown Nameless Enhancements User")
+                if Config.Creator == "" or Config.Creator == "You" or Config.Creator == "Nameless Enhancements creator" then
+                    Config.Creator = "Unknown Nameless Enhancements User"
                 end
                 Config.UserId = tonumber(Config.UserId) or 1
                 if type(Config.Picture) == "string" and Config.Picture == "" then
@@ -12355,7 +12355,7 @@ end})
 
                 PItems.Paid:OnClick(function()
                     if Cfg.CanSell ~= true then
-                        Cfg.Alert("Seller Required", "Paid listings need seller approval on solixhub.com")
+                        Cfg.Alert("Seller Required", "Paid listings need seller approval through the marketplace")
 
                         return
                     end
@@ -14558,16 +14558,16 @@ end})
                 Child = Element:AddKeyPicker({Text = Data.Name or Data.name, Flag = Data.Flag or Data.flag, Default = ToKey(Default), Mode = (Data.Mode == "Click" and "Toggle") or Data.Mode or (type(Default) == "table" and Default.Mode) or "Toggle", ShowInList = Data.ShowInList, Callback = Data.Callback or Data.callback, Premium = Premium(Data), Paid = Paid(Data)})
             end
 
-            return DecorateElement(Child, rawget(Element, "SolixCategory"))
+            return DecorateElement(Child, rawget(Element, "NECategory"))
         end
 
         DecorateElement = function(Element, Category)
-            if type(Element) ~= "table" or rawget(Element, "SolixDecorated") then
+            if type(Element) ~= "table" or rawget(Element, "NEDecorated") then
                 return Element
             end
 
-            Element.SolixDecorated = true
-            Element.SolixCategory = Category
+            Element.NEDecorated = true
+            Element.NECategory = Category
 
             setmetatable(Element, ElementMeta)
 
@@ -14628,8 +14628,8 @@ end})
                     end
                 end
 
-                if not rawget(Element, "SolixChildrenHooked") and rawget(Element, "Flag") then
-                    Element.SolixChildrenHooked = true
+                if not rawget(Element, "NEChildrenHooked") and rawget(Element, "Flag") then
+                    Element.NEChildrenHooked = true
                     Flags[Element.Flag]:OnChanged(Sync)
                 end
 
@@ -14653,7 +14653,7 @@ end})
                 return DecorateElement(Builder(Data or {}), Category)
             end
 
-            Section.SolixCategory = Category
+            Section.NECategory = Category
 
             Section.Toggle = function(_, Data)
                 Data = Data or {}
@@ -15005,7 +15005,7 @@ end})
                 local Text = Name(Data, "Tab")
                 local SubPage
 
-                if not Tab.SolixSubPages and Page.Implicit and Page.Sections == 0 then
+                if not Tab.NESubPages and Page.Implicit and Page.Sections == 0 then
                     SubPage = Page
                     SubPage.Text = Text
                     SubPage.Items.Title.Instance.Text = Text
@@ -15014,7 +15014,7 @@ end})
                 end
 
                 SubPage.Implicit = false
-                Tab.SolixSubPages = true
+                Tab.NESubPages = true
                 Tab.Items.PageButtonHolder.Instance.Visible = true
 
                 return SubPage
