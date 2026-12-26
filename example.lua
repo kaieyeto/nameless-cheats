@@ -1,40 +1,87 @@
---load it first then get it to read getgenv or it won't work
+local LibraryURL = "https://raw.githubusercontent.com/kaieyeto/nameless-cheats/refs/heads/main/NamelessEnhancements-library.lua"
 
-loadstring(game:HttpGet("https://raw.githubusercontent.com/kaieyeto/nameless-cheats/refs/heads/main/ui-library"))()
+local Success, Error = pcall(function()
+    loadstring(game:HttpGet(LibraryURL))()
+end)
+
+if not Success then
+    warn("library error: " .. tostring(Error))
+    return
+end
+
 local Library = getgenv().Library
-local Players = game:GetService("Players")
-local RunService = game:GetService("RunService")
-local UserInputService = game:GetService("UserInputService")
-local VirtualUser = game:GetService("VirtualUser")
-local Lighting = game:GetService("Lighting")
-local TeleportService = game:GetService("TeleportService")
-local Workspace = game:GetService("Workspace")
+if not Library then
+    warn("library failed to load")
+    return
+end
+
+local Services = getgenv().Services
+local function Svc(name)
+    if Services and Services[name] then return Services[name] end
+    return game:GetService(name)
+end
+
+local Players = Svc("Players")
+local RunService = Svc("RunService")
+local UserInputService = Svc("UserInputService")
+local VirtualUser = Svc("VirtualUser")
+local Lighting = Svc("Lighting")
+local TeleportService = Svc("TeleportService")
+local Workspace = Svc("Workspace")
+
 local LocalPlayer = Players.LocalPlayer
 local Camera = Workspace.CurrentCamera
 
-local function getCharacter()
+local function SetTheme()
+    local Colors = {
+        Accent = Color3.fromRGB(255, 255, 255),
+        Background = Color3.fromRGB(9, 9, 9),
+        SectionBackground = Color3.fromRGB(17, 17, 17),
+        OtherBackgrounds = Color3.fromRGB(27, 27, 27),
+        LowContrast = Color3.fromRGB(22, 22, 22),
+        Outline = Color3.fromRGB(42, 42, 42),
+        HighContrast = Color3.fromRGB(75, 75, 75),
+        Inactive = Color3.fromRGB(105, 105, 105),
+        Unselected = Color3.fromRGB(155, 155, 155),
+        Placeholder = Color3.fromRGB(125, 125, 125),
+        TextColor = Color3.fromRGB(255, 255, 255),
+        Warning = Color3.fromRGB(190, 190, 190),
+        Danger = Color3.fromRGB(130, 130, 130)
+    }
+
+    for Name, Color in pairs(Colors) do
+        pcall(function() Library:Refresh(Name, Color) end)
+    end
+end
+
+SetTheme()
+
+local function GetCharacter()
     return LocalPlayer.Character
 end
 
-local function getRoot(character)
-    character = character or getCharacter()
+local function GetRoot(character)
+    character = character or GetCharacter()
     return character and character:FindFirstChild("HumanoidRootPart")
 end
 
-local function getHumanoid(character)
-    character = character or getCharacter()
+local function GetHumanoid(character)
+    character = character or GetCharacter()
     return character and character:FindFirstChildOfClass("Humanoid")
 end
 
-local function notify(title, message, duration)
-    if Library and Library.Notify then
-        Library:Notify(title, message, duration or 3)
-    end
+local function Notify(Title, Description)
+    Library:Notify({
+        Title = Title,
+        Description = Description,
+        Duration = 3
+    })
 end
 
 local State = {
     WalkSpeed = 16,
     JumpPower = 50,
+    SpeedEnabled = false,
     Fly = false,
     FlySpeed = 60,
     FlyMode = "Camera",
@@ -49,9 +96,8 @@ local State = {
     ESPDistance = false,
     ESPTeamCheck = false,
     ESPMaxDistance = 1500,
-    ESPColor = Color3.fromRGB(209, 37, 109),
+    ESPColor = Color3.fromRGB(255, 255, 255),
     PlayerTPPosition = "Beside",
-    _connections = {},
     _flyConnection = nil,
     _flyVelocity = nil,
     _flyGyro = nil,
@@ -63,26 +109,31 @@ local State = {
     _savedCollisions = {},
 }
 
-local function applyWalkSpeed(value)
-    State.WalkSpeed = value
-    local humanoid = getHumanoid()
+local OriginalLighting = {
+    Ambient = Lighting.Ambient,
+    OutdoorAmbient = Lighting.OutdoorAmbient,
+    Brightness = Lighting.Brightness,
+    ClockTime = Lighting.ClockTime,
+    FogEnd = Lighting.FogEnd,
+    GlobalShadows = Lighting.GlobalShadows,
+}
+
+local function ApplyWalkSpeed()
+    local humanoid = GetHumanoid()
     if humanoid then
-        humanoid.WalkSpeed = value
+        humanoid.WalkSpeed = State.SpeedEnabled and State.WalkSpeed or 16
     end
 end
 
-local function applyJumpPower(value)
-    State.JumpPower = value
-    local humanoid = getHumanoid()
+local function ApplyJumpPower()
+    local humanoid = GetHumanoid()
     if humanoid then
-        pcall(function()
-            humanoid.UseJumpPower = true
-        end)
-        humanoid.JumpPower = value
+        pcall(function() humanoid.UseJumpPower = true end)
+        humanoid.JumpPower = State.JumpPower
     end
 end
 
-local function stopFly()
+local function StopFly()
     if State._flyConnection then
         State._flyConnection:Disconnect()
         State._flyConnection = nil
@@ -97,12 +148,11 @@ local function stopFly()
     end
 end
 
-local function startFly()
-    stopFly()
-
-    local root = getRoot()
+local function StartFly()
+    StopFly()
+    local root = GetRoot()
     if not root then
-        notify("Fly", "Your character is not ready.")
+        Notify("Fly", "Character not ready")
         return
     end
 
@@ -121,9 +171,9 @@ local function startFly()
     State._flyVelocity = velocity
 
     State._flyConnection = RunService.Heartbeat:Connect(function()
-        local currentRoot = getRoot()
+        local currentRoot = GetRoot()
         if not currentRoot or not velocity.Parent or not gyro.Parent then
-            stopFly()
+            StopFly()
             return
         end
 
@@ -144,38 +194,32 @@ local function startFly()
     end)
 end
 
-local function setFly(enabled)
+local function SetFly(enabled)
     State.Fly = enabled
-    if enabled then
-        startFly()
-    else
-        stopFly()
-    end
+    if enabled then StartFly() else StopFly() end
 end
 
-local function restoreCollisions()
+local function RestoreCollisions()
     for part, canCollide in pairs(State._savedCollisions) do
         if part and part.Parent then
-            pcall(function()
-                part.CanCollide = canCollide
-            end)
+            pcall(function() part.CanCollide = canCollide end)
         end
     end
     table.clear(State._savedCollisions)
 end
 
-local function stopNoclip()
+local function StopNoclip()
     if State._noclipConnection then
         State._noclipConnection:Disconnect()
         State._noclipConnection = nil
     end
-    restoreCollisions()
+    RestoreCollisions()
 end
 
-local function startNoclip()
+local function StartNoclip()
     if State._noclipConnection then return end
     State._noclipConnection = RunService.Stepped:Connect(function()
-        local character = getCharacter()
+        local character = GetCharacter()
         if not character then return end
         for _, part in ipairs(character:GetDescendants()) do
             if part:IsA("BasePart") then
@@ -188,16 +232,12 @@ local function startNoclip()
     end)
 end
 
-local function setNoclip(enabled)
+local function SetNoclip(enabled)
     State.Noclip = enabled
-    if enabled then
-        startNoclip()
-    else
-        stopNoclip()
-    end
+    if enabled then StartNoclip() else StopNoclip() end
 end
 
-local function setInfiniteJump(enabled)
+local function SetInfiniteJump(enabled)
     State.InfJump = enabled
     if State._jumpConnection then
         State._jumpConnection:Disconnect()
@@ -205,7 +245,7 @@ local function setInfiniteJump(enabled)
     end
     if enabled then
         State._jumpConnection = UserInputService.JumpRequest:Connect(function()
-            local humanoid = getHumanoid()
+            local humanoid = GetHumanoid()
             if humanoid then
                 humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
             end
@@ -213,7 +253,7 @@ local function setInfiniteJump(enabled)
     end
 end
 
-local function setAntiAFK(enabled)
+local function SetAntiAFK(enabled)
     State.AntiAFK = enabled
     if State._afkConnection then
         State._afkConnection:Disconnect()
@@ -227,16 +267,7 @@ local function setAntiAFK(enabled)
     end
 end
 
-local originalLighting = {
-    Ambient = Lighting.Ambient,
-    OutdoorAmbient = Lighting.OutdoorAmbient,
-    Brightness = Lighting.Brightness,
-    ClockTime = Lighting.ClockTime,
-    FogEnd = Lighting.FogEnd,
-    GlobalShadows = Lighting.GlobalShadows,
-}
-
-local function setFullbright(enabled)
+local function SetFullbright(enabled)
     State.Fullbright = enabled
     if enabled then
         Lighting.Ambient = Color3.fromRGB(178, 178, 178)
@@ -246,31 +277,13 @@ local function setFullbright(enabled)
         Lighting.FogEnd = 1000000
         Lighting.GlobalShadows = false
     else
-        for property, value in pairs(originalLighting) do
-            pcall(function()
-                Lighting[property] = value
-            end)
+        for property, value in pairs(OriginalLighting) do
+            pcall(function() Lighting[property] = value end)
         end
     end
 end
 
-local function getPlayerNames()
-    local names = {}
-    for _, player in ipairs(Players:GetPlayers()) do
-        if player ~= LocalPlayer then
-            table.insert(names, player.Name)
-        end
-    end
-    table.sort(names)
-    return names
-end
-
-local function getPlayerFromName(name)
-    if not name or name == "None" then return nil end
-    return Players:FindFirstChild(name)
-end
-
-local function removeESPFor(player)
+local function RemoveESPFor(player)
     local drawings = State._espPlayers[player]
     if not drawings then return end
     for _, drawing in pairs(drawings) do
@@ -279,20 +292,20 @@ local function removeESPFor(player)
     State._espPlayers[player] = nil
 end
 
-local function makeDrawing(kind)
+local function MakeDrawing(kind)
     local drawing = Drawing.new(kind)
     drawing.Visible = false
     return drawing
 end
 
-local function addESPFor(player)
+local function AddESPFor(player)
     if player == LocalPlayer or State._espPlayers[player] then return end
 
     local drawings = {
-        box = makeDrawing("Square"),
-        name = makeDrawing("Text"),
-        health = makeDrawing("Square"),
-        distance = makeDrawing("Text"),
+        box = MakeDrawing("Square"),
+        name = MakeDrawing("Text"),
+        health = MakeDrawing("Square"),
+        distance = MakeDrawing("Text"),
     }
 
     drawings.box.Thickness = 1
@@ -315,36 +328,36 @@ local function addESPFor(player)
     State._espPlayers[player] = drawings
 end
 
-local function hideESP(drawings)
+local function HideESP(drawings)
     for _, drawing in pairs(drawings) do
         drawing.Visible = false
     end
 end
 
-local function renderESP()
+local function RenderESP()
     local camera = Workspace.CurrentCamera
     if not camera then return end
 
-    local localRoot = getRoot()
+    local localRoot = GetRoot()
     for player, drawings in pairs(State._espPlayers) do
         local character = player.Character
-        local root = getRoot(character)
-        local humanoid = getHumanoid(character)
+        local root = GetRoot(character)
+        local humanoid = GetHumanoid(character)
         local head = character and character:FindFirstChild("Head")
 
         if not player.Parent or not root or not humanoid or not head or humanoid.Health <= 0 then
-            hideESP(drawings)
+            HideESP(drawings)
             continue
         end
 
         if State.ESPTeamCheck and LocalPlayer.Team and player.Team == LocalPlayer.Team then
-            hideESP(drawings)
+            HideESP(drawings)
             continue
         end
 
         local distance = localRoot and (localRoot.Position - root.Position).Magnitude or 0
         if distance > State.ESPMaxDistance then
-            hideESP(drawings)
+            HideESP(drawings)
             continue
         end
 
@@ -352,7 +365,7 @@ local function renderESP()
         local headPosition = camera:WorldToViewportPoint(head.Position + Vector3.new(0, 0.5, 0))
         local feetPosition = camera:WorldToViewportPoint(root.Position - Vector3.new(0, 3, 0))
         if not onScreen or headPosition.Z <= 0 or feetPosition.Z <= 0 then
-            hideESP(drawings)
+            HideESP(drawings)
             continue
         end
 
@@ -373,7 +386,7 @@ local function renderESP()
 
         drawings.health.Size = Vector2.new(3, height * healthRatio)
         drawings.health.Position = Vector2.new(left - 6, top + height * (1 - healthRatio))
-        drawings.health.Color = Color3.fromRGB(255 * (1 - healthRatio), 255 * healthRatio, 0)
+        drawings.health.Color = Color3.fromRGB(255, 255, 255)
         drawings.health.Visible = State.ESPHealth
 
         drawings.distance.Text = string.format("%dm", math.floor(distance))
@@ -382,141 +395,204 @@ local function renderESP()
     end
 end
 
-local function stopESP()
+local function StopESP()
     if State._espConnection then
         State._espConnection:Disconnect()
         State._espConnection = nil
     end
     for player in pairs(State._espPlayers) do
-        removeESPFor(player)
+        RemoveESPFor(player)
     end
 end
 
-local function startESP()
-    stopESP()
+local function StartESP()
+    StopESP()
     for _, player in ipairs(Players:GetPlayers()) do
-        addESPFor(player)
+        AddESPFor(player)
     end
-    State._espConnection = RunService.RenderStepped:Connect(renderESP)
+    State._espConnection = RunService.RenderStepped:Connect(RenderESP)
 end
 
-local function setESP(enabled)
+local function SetESP(enabled)
     State.ESP = enabled
-    if enabled then startESP() else stopESP() end
+    if enabled then StartESP() else StopESP() end
 end
 
-local function refreshDropdown(dropdown, options, fallback)
-    if not dropdown then return end
-    if dropdown.Refresh then
-        pcall(function() dropdown:Refresh(options) end)
+local function GetPlayerNames()
+    local names = {}
+    for _, player in ipairs(Players:GetPlayers()) do
+        if player ~= LocalPlayer then
+            table.insert(names, player.Name)
+        end
     end
-    if dropdown.SetValue and fallback then
-        pcall(function() dropdown:SetValue(fallback) end)
-    end
+    table.sort(names)
+    return names
 end
+
+local function GetPlayerFromName(name)
+    if not name or name == "None" then return nil end
+    return Players:FindFirstChild(name)
+end
+
+Library.BrandLogoStyle = "Beta"
 
 local Window = Library:Window({
-    Name = "Solix Hub",
-    Size = UDim2.new(0, 780, 0, 540),
-    FadeSpeed = 0.2,
+    BrandName = "Solix Hub",
+    Game = "Utility",
+    Size = UDim2.fromOffset(870, 626),
+    MenuKey = Enum.KeyCode.RightControl
 })
 
-Library:Watermark("Solix | Utility Hub")
-Library:KeybindList()
+local PlayerTab = Window:AddTab({ Title = "Player" })
+local TeleportTab = Window:AddTab({ Title = "Teleport" })
+local VisualTab = Window:AddTab({ Title = "Visuals" })
+local MiscTab = Window:AddTab({ Title = "Misc" })
 
-local PlayerPage = Window:Page({ Name = "Player", Columns = 2 })
-local MovementSection = PlayerPage:Section({ Name = "Movement", Side = 1 })
-local MovementOptions = PlayerPage:Section({ Name = "Movement Options", Side = 1 })
-local PlayerListSection = PlayerPage:Section({ Name = "Players", Side = 2 })
-local CharacterSection = PlayerPage:Section({ Name = "Character", Side = 2 })
+local MovementSection = PlayerTab:AddSection({ Title = "Movement", Side = 1 })
+local MovementOptions = PlayerTab:AddSection({ Title = "Movement Options", Side = 1 })
+local PlayerListSection = PlayerTab:AddSection({ Title = "Players", Side = 2 })
+local CharacterSection = PlayerTab:AddSection({ Title = "Character", Side = 2 })
 
-MovementSection:Slider({
-    Name = "Walk Speed", Flag = "WalkSpeed", Min = 16, Max = 500, Default = 16,
-    Callback = applyWalkSpeed,
+MovementSection:AddToggle({
+    Text = "Speed Changer",
+    Flag = "SpeedEnabled",
+    Default = false,
+    Callback = function(Value)
+        State.SpeedEnabled = Value
+        ApplyWalkSpeed()
+    end
 })
 
-MovementSection:Dropdown({
-    Name = "Speed Preset", Flag = "SpeedPreset",
-    Options = { "Default", "Fast", "Very Fast", "Custom" }, Default = "Default",
-    Callback = function(value)
+MovementSection:AddSlider({
+    Text = "Walk Speed",
+    Flag = "WalkSpeed",
+    Min = 16, Max = 500, Default = 16,
+    Callback = function(Value)
+        State.WalkSpeed = Value
+        ApplyWalkSpeed()
+    end
+})
+
+MovementSection:AddDropdown({
+    Text = "Speed Preset",
+    Flag = "SpeedPreset",
+    Options = { "Default", "Fast", "Very Fast" },
+    Default = "Default",
+    Callback = function(Value)
         local presets = { Default = 16, Fast = 32, ["Very Fast"] = 60 }
-        if presets[value] then applyWalkSpeed(presets[value]) end
-    end,
-})
-
-MovementSection:Slider({
-    Name = "Jump Power", Flag = "JumpPower", Min = 50, Max = 500, Default = 50,
-    Callback = applyJumpPower,
-})
-
-MovementSection:Dropdown({
-    Name = "Jump Preset", Flag = "JumpPreset",
-    Options = { "Default", "High", "Very High", "Custom" }, Default = "Default",
-    Callback = function(value)
-        local presets = { Default = 50, High = 85, ["Very High"] = 130 }
-        if presets[value] then applyJumpPower(presets[value]) end
-    end,
-})
-
-MovementSection:Toggle({
-    Name = "Fly", Flag = "FlyToggle", Default = false,
-    Callback = setFly,
-}):Keybind({ Flag = "FlyKeybind", Default = Enum.KeyCode.F, Mode = "Toggle" })
-
-MovementSection:Slider({
-    Name = "Fly Speed", Flag = "FlySpeed", Min = 20, Max = 500, Default = 60,
-    Callback = function(value) State.FlySpeed = value end,
-})
-
-MovementOptions:Dropdown({
-    Name = "Fly Direction", Flag = "FlyDirection",
-    Options = { "Camera", "Character" }, Default = "Camera",
-    Callback = function(value) State.FlyMode = value end,
-})
-
-MovementOptions:Toggle({
-    Name = "Noclip", Flag = "NoclipToggle", Default = false,
-    Callback = setNoclip,
-}):Keybind({ Flag = "NoclipKeybind", Default = Enum.KeyCode.N, Mode = "Toggle" })
-
-MovementOptions:Toggle({
-    Name = "Infinite Jump", Flag = "InfJump", Default = false,
-    Callback = setInfiniteJump,
-})
-
-local initialPlayerNames = getPlayerNames()
-local playerDropdown = PlayerListSection:Dropdown({
-    Name = "Select Player", Flag = "SelectedPlayer",
-    Options = #initialPlayerNames > 0 and initialPlayerNames or { "None" }, Default = initialPlayerNames[1] or "None",
-    Callback = function() end,
-})
-
-PlayerListSection:Button({
-    Name = "Refresh Player List",
-    Callback = function()
-        local names = getPlayerNames()
-        refreshDropdown(playerDropdown, #names > 0 and names or { "None" })
-        notify("Players", string.format("Found %d players.", #names))
-    end,
-})
-
-PlayerListSection:Dropdown({
-    Name = "Teleport Position", Flag = "PlayerTPPosition",
-    Options = { "Beside", "Behind", "Above" }, Default = "Beside",
-    Callback = function(value) State.PlayerTPPosition = value end,
-})
-
-PlayerListSection:Button({
-    Name = "Teleport To Player",
-    Callback = function()
-        local targetName = playerDropdown and playerDropdown.Value
-        local target = getPlayerFromName(targetName)
-        local targetRoot = target and getRoot(target.Character)
-        local root = getRoot()
-        if not root or not targetRoot then
-            return notify("Teleport", "Select a player who has spawned.")
+        if presets[Value] then
+            State.WalkSpeed = presets[Value]
+            ApplyWalkSpeed()
         end
+    end
+})
 
+MovementSection:AddSlider({
+    Text = "Jump Power",
+    Flag = "JumpPower",
+    Min = 50, Max = 500, Default = 50,
+    Callback = function(Value)
+        State.JumpPower = Value
+        ApplyJumpPower()
+    end
+})
+
+MovementSection:AddDropdown({
+    Text = "Jump Preset",
+    Flag = "JumpPreset",
+    Options = { "Default", "High", "Very High" },
+    Default = "Default",
+    Callback = function(Value)
+        local presets = { Default = 50, High = 85, ["Very High"] = 130 }
+        if presets[Value] then
+            State.JumpPower = presets[Value]
+            ApplyJumpPower()
+        end
+    end
+})
+
+MovementSection:AddToggle({
+    Text = "Fly",
+    Flag = "FlyToggle",
+    Default = false,
+    Callback = SetFly
+})
+
+MovementSection:AddSlider({
+    Text = "Fly Speed",
+    Flag = "FlySpeed",
+    Min = 20, Max = 500, Default = 60,
+    Callback = function(Value) State.FlySpeed = Value end
+})
+
+MovementOptions:AddDropdown({
+    Text = "Fly Direction",
+    Flag = "FlyDirection",
+    Options = { "Camera", "Character" },
+    Default = "Camera",
+    Callback = function(Value) State.FlyMode = Value end
+})
+
+MovementOptions:AddToggle({
+    Text = "Noclip",
+    Flag = "NoclipToggle",
+    Default = false,
+    Callback = SetNoclip
+})
+
+MovementOptions:AddToggle({
+    Text = "Infinite Jump",
+    Flag = "InfJump",
+    Default = false,
+    Callback = SetInfiniteJump
+})
+
+local SelectedPlayer = nil
+
+PlayerListSection:AddDropdown({
+    Text = "Select Player",
+    Flag = "SelectedPlayer",
+    Options = GetPlayerNames(),
+    Search = true,
+    Callback = function(Value)
+        SelectedPlayer = Value
+    end
+})
+
+PlayerListSection:AddButton({
+    Text = "Refresh Player List",
+    Callback = function()
+        local names = GetPlayerNames()
+        if #names == 0 then names = { "None" } end
+        PlayerListSection:AddDropdown({
+            Text = "Updated Player List",
+            Flag = "PlayerRefresh_" .. tostring(os.clock()),
+            Options = names,
+            Search = true,
+            Callback = function(Value) SelectedPlayer = Value end
+        })
+        Notify("Players", string.format("Found %d players", #names))
+    end
+})
+
+PlayerListSection:AddDropdown({
+    Text = "Teleport Position",
+    Flag = "PlayerTPPosition",
+    Options = { "Beside", "Behind", "Above" },
+    Default = "Beside",
+    Callback = function(Value) State.PlayerTPPosition = Value end
+})
+
+PlayerListSection:AddButton({
+    Text = "Teleport To Player",
+    Callback = function()
+        local target = GetPlayerFromName(SelectedPlayer)
+        local targetRoot = target and GetRoot(target.Character)
+        local root = GetRoot()
+        if not root or not targetRoot then
+            Notify("Teleport", "Select a spawned player")
+            return
+        end
         local offset = Vector3.new(3, 0, 0)
         if State.PlayerTPPosition == "Behind" then
             offset = -targetRoot.CFrame.LookVector * 3
@@ -524,311 +600,338 @@ PlayerListSection:Button({
             offset = Vector3.new(0, 6, 0)
         end
         root.CFrame = targetRoot.CFrame + offset
-        notify("Teleport", "Moved to " .. target.Name .. ".")
-    end,
+        Notify("Teleport", "Moved to " .. target.Name)
+    end
 })
 
-CharacterSection:Button({
-    Name = "Respawn Character",
+CharacterSection:AddButton({
+    Text = "Respawn Character",
     Callback = function()
-        local humanoid = getHumanoid()
+        local humanoid = GetHumanoid()
         if humanoid then humanoid.Health = 0 end
-    end,
+    end
 })
 
-CharacterSection:Button({
-    Name = "Full Heal",
+CharacterSection:AddButton({
+    Text = "Full Heal",
     Callback = function()
-        local humanoid = getHumanoid()
+        local humanoid = GetHumanoid()
         if humanoid then
             humanoid.Health = humanoid.MaxHealth
-            notify("Character", "Health restored.")
+            Notify("Character", "Health restored")
         end
-    end,
+    end
 })
 
-local TPPage = Window:Page({ Name = "Teleport", Columns = 2 })
-local CoordinateSection = TPPage:Section({ Name = "Coordinates", Side = 1 })
-local WaypointSection = TPPage:Section({ Name = "Waypoints", Side = 2 })
+local CoordinateSection = TeleportTab:AddSection({ Title = "Coordinates", Side = 1 })
+local WaypointSection = TeleportTab:AddSection({ Title = "Waypoints", Side = 2 })
 
-local coordinates = { X = 0, Y = 0, Z = 0 }
-for _, axis in ipairs({ "X", "Y", "Z" }) do
-    CoordinateSection:Slider({
-        Name = axis, Flag = "Coord" .. axis,
-        Min = axis == "Y" and -1000 or -10000,
-        Max = 10000, Default = 0,
-        Callback = function(value) coordinates[axis] = value end,
-    })
-end
+local Coordinates = { X = 0, Y = 0, Z = 0 }
 
-CoordinateSection:Dropdown({
-    Name = "Coordinate Preset", Flag = "CoordinatePreset",
-    Options = { "Origin", "High Above Map", "Below Map" }, Default = "Origin",
-    Callback = function(value)
-        if value == "Origin" then
-            coordinates.X, coordinates.Y, coordinates.Z = 0, 0, 0
-        elseif value == "High Above Map" then
-            coordinates.Y = 500
-        elseif value == "Below Map" then
-            coordinates.Y = -100
-        end
-    end,
+CoordinateSection:AddSlider({
+    Text = "X", Flag = "CoordX", Min = -10000, Max = 10000, Default = 0,
+    Callback = function(Value) Coordinates.X = Value end
 })
 
-CoordinateSection:Button({
-    Name = "Teleport To Coordinates",
+CoordinateSection:AddSlider({
+    Text = "Y", Flag = "CoordY", Min = -1000, Max = 10000, Default = 0,
+    Callback = function(Value) Coordinates.Y = Value end
+})
+
+CoordinateSection:AddSlider({
+    Text = "Z", Flag = "CoordZ", Min = -10000, Max = 10000, Default = 0,
+    Callback = function(Value) Coordinates.Z = Value end
+})
+
+CoordinateSection:AddDropdown({
+    Text = "Coordinate Preset",
+    Flag = "CoordinatePreset",
+    Options = { "Origin", "High Above Map", "Below Map" },
+    Default = "Origin",
+    Callback = function(Value)
+        if Value == "Origin" then
+            Coordinates.X, Coordinates.Y, Coordinates.Z = 0, 0, 0
+        elseif Value == "High Above Map" then
+            Coordinates.Y = 500
+        elseif Value == "Below Map" then
+            Coordinates.Y = -100
+        end
+    end
+})
+
+CoordinateSection:AddButton({
+    Text = "Teleport To Coordinates",
     Callback = function()
-        local root = getRoot()
+        local root = GetRoot()
         if root then
-            root.CFrame = CFrame.new(coordinates.X, coordinates.Y, coordinates.Z)
-            notify("Teleport", string.format("Moved to %.0f, %.0f, %.0f.", coordinates.X, coordinates.Y, coordinates.Z))
+            root.CFrame = CFrame.new(Coordinates.X, Coordinates.Y, Coordinates.Z)
+            Notify("Teleport", string.format("Moved to %.0f, %.0f, %.0f", Coordinates.X, Coordinates.Y, Coordinates.Z))
         end
-    end,
+    end
 })
 
-local waypoints = {}
-local waypointDropdown = WaypointSection:Dropdown({
-    Name = "Saved Waypoint", Flag = "WaypointSelect",
-    Options = { "None" }, Default = "None", Callback = function() end,
+local Waypoints = {}
+local SelectedWaypoint = "None"
+
+WaypointSection:AddDropdown({
+    Text = "Saved Waypoint",
+    Flag = "WaypointSelect",
+    Options = { "None" },
+    Default = "None",
+    Callback = function(Value) SelectedWaypoint = Value end
 })
 
-local function refreshWaypoints()
-    local names = {}
-    for name in pairs(waypoints) do table.insert(names, name) end
-    table.sort(names)
-    refreshDropdown(waypointDropdown, #names > 0 and names or { "None" })
-end
-
-WaypointSection:Button({
-    Name = "Save Current Position",
+WaypointSection:AddButton({
+    Text = "Save Current Position",
     Callback = function()
-        local root = getRoot()
-        if not root then return notify("Waypoint", "Character is not ready.") end
+        local root = GetRoot()
+        if not root then
+            Notify("Waypoint", "Character not ready")
+            return
+        end
         local index = 1
-        while waypoints["Waypoint " .. index] do index += 1 end
+        while Waypoints["Waypoint " .. index] do index += 1 end
         local name = "Waypoint " .. index
-        waypoints[name] = root.CFrame
-        refreshWaypoints()
-        notify("Waypoint", "Saved " .. name .. ".")
-    end,
+        Waypoints[name] = root.CFrame
+        local names = {}
+        for n in pairs(Waypoints) do table.insert(names, n) end
+        table.sort(names)
+        WaypointSection:AddDropdown({
+            Text = "Updated Waypoint List",
+            Flag = "WaypointRefresh_" .. tostring(os.clock()),
+            Options = names,
+            Callback = function(Value) SelectedWaypoint = Value end
+        })
+        Notify("Waypoint", "Saved " .. name)
+    end
 })
 
-WaypointSection:Button({
-    Name = "Teleport To Waypoint",
+WaypointSection:AddButton({
+    Text = "Teleport To Waypoint",
     Callback = function()
-        local selected = waypointDropdown and waypointDropdown.Value
-        local root = getRoot()
-        if not root or not waypoints[selected] then
-            return notify("Waypoint", "Choose a saved waypoint first.")
+        local root = GetRoot()
+        if not root or not Waypoints[SelectedWaypoint] then
+            Notify("Waypoint", "Choose a saved waypoint")
+            return
         end
-        root.CFrame = waypoints[selected]
-        notify("Waypoint", "Moved to " .. selected .. ".")
-    end,
+        root.CFrame = Waypoints[SelectedWaypoint]
+        Notify("Waypoint", "Moved to " .. SelectedWaypoint)
+    end
 })
 
-WaypointSection:Button({
-    Name = "Delete Selected Waypoint",
+WaypointSection:AddButton({
+    Text = "Delete Selected Waypoint",
     Callback = function()
-        local selected = waypointDropdown and waypointDropdown.Value
-        if not selected or not waypoints[selected] then
-            return notify("Waypoint", "Choose a waypoint to delete.")
+        if not SelectedWaypoint or not Waypoints[SelectedWaypoint] then
+            Notify("Waypoint", "Choose a waypoint to delete")
+            return
         end
-        waypoints[selected] = nil
-        refreshWaypoints()
-        notify("Waypoint", "Deleted " .. selected .. ".")
-    end,
+        local name = SelectedWaypoint
+        Waypoints[name] = nil
+        SelectedWaypoint = "None"
+        local names = {}
+        for n in pairs(Waypoints) do table.insert(names, n) end
+        table.sort(names)
+        WaypointSection:AddDropdown({
+            Text = "Updated Waypoint List",
+            Flag = "WaypointRefresh_" .. tostring(os.clock()),
+            Options = #names > 0 and names or { "None" },
+            Callback = function(Value) SelectedWaypoint = Value end
+        })
+        Notify("Waypoint", "Deleted " .. name)
+    end
 })
 
-local VisualPage = Window:Page({ Name = "Visuals", Columns = 2 })
-local WorldSection = VisualPage:Section({ Name = "World", Side = 1 })
-local ESPSection = VisualPage:Section({ Name = "Player ESP", Side = 2 })
-local ESPOptions = VisualPage:Section({ Name = "ESP Options", Side = 2 })
+local WorldSection = VisualTab:AddSection({ Title = "World", Side = 1 })
+local ESPSection = VisualTab:AddSection({ Title = "Player ESP", Side = 2 })
+local ESPOptions = VisualTab:AddSection({ Title = "ESP Options", Side = 2 })
 
-WorldSection:Toggle({
-    Name = "Fullbright", Flag = "Fullbright", Default = false,
-    Callback = setFullbright,
+WorldSection:AddToggle({
+    Text = "Fullbright",
+    Flag = "Fullbright",
+    Default = false,
+    Callback = SetFullbright
 })
 
-WorldSection:Dropdown({
-    Name = "Lighting Preset", Flag = "LightingPreset",
-    Options = { "Original", "Bright", "Night" }, Default = "Original",
-    Callback = function(value)
-        if value == "Original" then
-            setFullbright(false)
-        elseif value == "Bright" then
-            setFullbright(true)
-        elseif value == "Night" then
-            setFullbright(false)
+WorldSection:AddDropdown({
+    Text = "Lighting Preset",
+    Flag = "LightingPreset",
+    Options = { "Original", "Bright", "Night" },
+    Default = "Original",
+    Callback = function(Value)
+        if Value == "Original" then
+            SetFullbright(false)
+        elseif Value == "Bright" then
+            SetFullbright(true)
+        elseif Value == "Night" then
+            SetFullbright(false)
             Lighting.ClockTime = 0
             Lighting.Brightness = 0.5
         end
-    end,
+    end
 })
 
-ESPSection:Toggle({
-    Name = "Player ESP", Flag = "ESP", Default = false,
-    Callback = setESP,
+ESPSection:AddToggle({
+    Text = "Player ESP",
+    Flag = "ESP",
+    Default = false,
+    Callback = SetESP
 })
 
-ESPSection:Toggle({
-    Name = "Boxes", Flag = "ESPBoxes", Default = true,
-    Callback = function(value) State.ESPBoxes = value end,
+ESPSection:AddToggle({
+    Text = "Boxes",
+    Flag = "ESPBoxes",
+    Default = true,
+    Callback = function(Value) State.ESPBoxes = Value end
 })
 
-ESPSection:Toggle({
-    Name = "Names", Flag = "ESPNames", Default = true,
-    Callback = function(value) State.ESPNames = value end,
+ESPSection:AddToggle({
+    Text = "Names",
+    Flag = "ESPNames",
+    Default = true,
+    Callback = function(Value) State.ESPNames = Value end
 })
 
-ESPSection:Toggle({
-    Name = "Health Bars", Flag = "ESPHealth", Default = true,
-    Callback = function(value) State.ESPHealth = value end,
+ESPSection:AddToggle({
+    Text = "Health Bars",
+    Flag = "ESPHealth",
+    Default = true,
+    Callback = function(Value) State.ESPHealth = Value end
 })
 
-ESPOptions:Toggle({
-    Name = "Distance", Flag = "ESPDistance", Default = false,
-    Callback = function(value) State.ESPDistance = value end,
+ESPOptions:AddToggle({
+    Text = "Distance",
+    Flag = "ESPDistance",
+    Default = false,
+    Callback = function(Value) State.ESPDistance = Value end
 })
 
-ESPOptions:Toggle({
-    Name = "Team Check", Flag = "ESPTeamCheck", Default = false,
-    Callback = function(value) State.ESPTeamCheck = value end,
+ESPOptions:AddToggle({
+    Text = "Team Check",
+    Flag = "ESPTeamCheck",
+    Default = false,
+    Callback = function(Value) State.ESPTeamCheck = Value end
 })
 
-ESPOptions:Slider({
-    Name = "Max Distance", Flag = "ESPMaxDistance", Min = 100, Max = 5000, Default = 1500,
-    Callback = function(value) State.ESPMaxDistance = value end,
+ESPOptions:AddSlider({
+    Text = "Max Distance",
+    Flag = "ESPMaxDistance",
+    Min = 100, Max = 5000, Default = 1500,
+    Callback = function(Value) State.ESPMaxDistance = Value end
 })
 
-ESPOptions:Dropdown({
-    Name = "ESP Colour", Flag = "ESPColour",
-    Options = { "Pink", "White", "Red", "Cyan", "Green" }, Default = "Pink",
-    Callback = function(value)
-        local colours = {
-            Pink = Color3.fromRGB(209, 37, 109),
-            White = Color3.new(1, 1, 1),
-            Red = Color3.fromRGB(255, 65, 65),
-            Cyan = Color3.fromRGB(70, 220, 255),
-            Green = Color3.fromRGB(80, 255, 120),
-        }
-        State.ESPColor = colours[value] or State.ESPColor
-    end,
+ESPOptions:AddColorPicker({
+    Text = "ESP Colour",
+    Flag = "ESPColour",
+    Default = Color3.fromRGB(255, 255, 255),
+    Callback = function(Value) State.ESPColor = Value end
 })
 
-local MiscPage = Window:Page({ Name = "Misc", Columns = 2 })
-local UtilitySection = MiscPage:Section({ Name = "Utility", Side = 1 })
-local ServerSection = MiscPage:Section({ Name = "Server", Side = 2 })
+local UtilitySection = MiscTab:AddSection({ Title = "Utility", Side = 1 })
+local ServerSection = MiscTab:AddSection({ Title = "Server", Side = 2 })
 
-UtilitySection:Toggle({
-    Name = "Anti-AFK", Flag = "AntiAFK", Default = false,
-    Callback = setAntiAFK,
+UtilitySection:AddToggle({
+    Text = "Anti-AFK",
+    Flag = "AntiAFK",
+    Default = false,
+    Callback = SetAntiAFK
 })
 
-UtilitySection:Dropdown({
-    Name = "Anti-AFK Behaviour", Flag = "AntiAFKMode",
-    Options = { "Mouse Activity", "Disabled" }, Default = "Mouse Activity",
-    Callback = function(value)
-        setAntiAFK(value == "Mouse Activity")
-    end,
-})
-
-ServerSection:Button({
-    Name = "Rejoin Server",
+ServerSection:AddButton({
+    Text = "Rejoin Server",
     Callback = function()
         pcall(function() TeleportService:Teleport(game.PlaceId, LocalPlayer) end)
-    end,
+    end
 })
 
-ServerSection:Button({
-    Name = "Copy Job ID",
+ServerSection:AddButton({
+    Text = "Copy Job ID",
     Callback = function()
         if setclipboard then
             setclipboard(tostring(game.JobId))
-            notify("Clipboard", "Job ID copied.")
+            Notify("Clipboard", "Job ID copied")
         else
-            notify("Clipboard", "Clipboard function is unavailable.")
+            Notify("Clipboard", "Clipboard unavailable")
         end
-    end,
+    end
 })
 
-ServerSection:Button({
-    Name = "Copy Server Link",
+ServerSection:AddButton({
+    Text = "Copy Server Link",
     Callback = function()
         if setclipboard then
             setclipboard(string.format("https://www.roblox.com/games/%s?gameInstanceId=%s", game.PlaceId, game.JobId))
-            notify("Clipboard", "Server link copied.")
+            Notify("Clipboard", "Server link copied")
         end
-    end,
+    end
 })
 
-local defaultFOV = Camera and Camera.FieldOfView or 70
-local CameraSection = MiscPage:Section({ Name = "Camera", Side = 1 })
-CameraSection:Slider({
-    Name = "Field Of View", Flag = "FOV", Min = 30, Max = 120, Default = defaultFOV,
-    Callback = function(value)
+local DefaultFOV = Camera and Camera.FieldOfView or 70
+local CameraSection = MiscTab:AddSection({ Title = "Camera", Side = 1 })
+
+CameraSection:AddSlider({
+    Text = "Field Of View",
+    Flag = "FOV",
+    Min = 30, Max = 120, Default = DefaultFOV,
+    Callback = function(Value)
         local camera = Workspace.CurrentCamera
-        if camera then camera.FieldOfView = value end
-    end,
+        if camera then camera.FieldOfView = Value end
+    end
 })
 
-CameraSection:Button({
-    Name = "Reset Field Of View",
+CameraSection:AddButton({
+    Text = "Reset Field Of View",
     Callback = function()
         local camera = Workspace.CurrentCamera
-        if camera then camera.FieldOfView = defaultFOV end
-    end,
+        if camera then camera.FieldOfView = DefaultFOV end
+    end
 })
 
-local function cleanup()
-    setFly(false)
-    setNoclip(false)
-    setInfiniteJump(false)
-    setAntiAFK(false)
-    setESP(false)
-    setFullbright(false)
-    applyWalkSpeed(16)
-    applyJumpPower(50)
+local function Cleanup()
+    SetFly(false)
+    SetNoclip(false)
+    SetInfiniteJump(false)
+    SetAntiAFK(false)
+    SetESP(false)
+    SetFullbright(false)
+    State.SpeedEnabled = false
+    ApplyWalkSpeed()
+    State.JumpPower = 50
+    ApplyJumpPower()
     local camera = Workspace.CurrentCamera
-    if camera then camera.FieldOfView = defaultFOV end
+    if camera then camera.FieldOfView = DefaultFOV end
 end
 
 LocalPlayer.CharacterAdded:Connect(function()
     task.wait(0.75)
-    applyWalkSpeed(State.WalkSpeed)
-    applyJumpPower(State.JumpPower)
+    ApplyWalkSpeed()
+    ApplyJumpPower()
     if State.Noclip then
-        stopNoclip()
-        startNoclip()
+        StopNoclip()
+        StartNoclip()
     end
     if State.Fly then
-        startFly()
+        StartFly()
     end
 end)
 
 Players.PlayerAdded:Connect(function(player)
-    if State.ESP then addESPFor(player) end
-    task.defer(function()
-        local names = getPlayerNames()
-        refreshDropdown(playerDropdown, #names > 0 and names or { "None" })
-    end)
+    if State.ESP then AddESPFor(player) end
 end)
 
 Players.PlayerRemoving:Connect(function(player)
-    removeESPFor(player)
-    task.defer(function()
-        local names = getPlayerNames()
-        refreshDropdown(playerDropdown, #names > 0 and names or { "None" })
-    end)
+    RemoveESPFor(player)
 end)
 
-ServerSection:Button({
-    Name = "Unload Hub",
+ServerSection:AddButton({
+    Text = "Unload Hub",
     Callback = function()
-        cleanup()
+        Cleanup()
         if Library and Library.Unload then Library:Unload() end
-    end,
+    end
 })
 
-applyWalkSpeed(State.WalkSpeed)
-applyJumpPower(State.JumpPower)
-notify("Solix Hub", "Loaded. RightControl toggles the UI.", 5)
+ApplyWalkSpeed()
+ApplyJumpPower()
+Window:InitPanels()
+Notify("Solix Hub", "Loaded. RightControl toggles the UI.")
