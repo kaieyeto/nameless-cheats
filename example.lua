@@ -30,7 +30,6 @@ local VUser = getService("VirtualUser")
 local Lighting = getService("Lighting")
 local TeleportSvc = getService("TeleportService")
 local Workspace = getService("Workspace")
-
 local LocalPlayer = Players.LocalPlayer
 
 -- theme
@@ -492,7 +491,7 @@ Library.BrandLogoStyle = "Beta"
 
 local win = Library:Window({
     BrandName = "Nameless Enhancements",
-    Game = "Utility",
+    Game = "example",
     Size = UDim2.fromOffset(870, 626),
     MenuKey = Enum.KeyCode.RightControl
 })
