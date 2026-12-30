@@ -618,44 +618,44 @@ local Library; do
                 Registry = setmetatable({}, {__mode = "k"}),
                 CustomStrings = {zh = {}, ko = {}, es = {}, ru = {}},
                 BuiltInStrings = {
-                    ["Unload"] = make_entry("卸载", "언로드", "Descargar", "Выгрузить"),
-                    ["Reset Positions"] = make_entry("重置位置", "위치 초기화", "Restablecer posiciones", "Сбросить позиции"),
-                    ["Menu Setting"] = make_entry("菜单设置", "메뉴 설정", "Ajustes del menú", "Настройки меню"),
-                    ["Menu Keybind"] = make_entry("菜单快捷键", "메뉴 키", "Tecla del menú", "Клавиша меню"),
-                    ["Background Transparency"] = make_entry("背景透明度", "배경 투명도", "Transparencia del fondo", "Прозрачность фона"),
-                    ["Show Watermark"] = make_entry("显示水印", "워터마크 표시", "Mostrar marca de agua", "Показать водяной знак"),
-                    ["Show Keybind List"] = make_entry("显示按键列表", "키바인드 목록", "Mostrar lista de atajos", "Показать список клавиш"),
-                    ["Show Menu Button"] = make_entry("显示菜单按钮", "메뉴 버튼 표시", "Mostrar botón del menú", "Показать кнопку меню"),
-                    ["Background Darken"] = make_entry("背景变暗", "배경 어둡게", "Oscurecer fondo", "Затемнение фона"),
-                    ["Background Effect"] = make_entry("背景效果", "배경 효과", "Efecto de fondo", "Эффект фона"),
-                    ["Safe Mode"] = make_entry("安全模式", "안전 모드", "Modo seguro", "Безопасный режим"),
-                    ["Auto Save Config"] = make_entry("自动保存配置", "자동 저장", "Guardar config auto", "Автосохранение"),
-                    ["Language"] = make_entry("语言", "언어", "Idioma", "Язык"),
-                    ["Themes"] = make_entry("主题", "테마", "Temas", "Темы"),
-                    ["Configurations"] = make_entry("配置", "구성", "Configuraciones", "Конфигурации"),
-                    ["Configs"] = make_entry("配置", "구성", "Configs", "Конфиги"),
-                    ["Menu"] = make_entry("菜单", "메뉴", "Menú", "Меню"),
-                    ["General"] = make_entry("常规", "일반", "General", "Общее"),
-                    ["Appearance"] = make_entry("外观", "외관", "Apariencia", "Внешний вид"),
-                    ["Colors"] = make_entry("颜色", "색상", "Colores", "Цвета"),
-                    ["Manage"] = make_entry("管理", "관리", "Gestionar", "Управление"),
-                    ["Settings"] = make_entry("设置", "설정", "Ajustes", "Настройки"),
-                    ["None"] = make_entry("无", "없음", "Ninguno", "Нет"),
-                    ["Snow"] = make_entry("雪", "눈", "Nieve", "Снег"),
-                    ["Rain"] = make_entry("雨", "비", "Lluvia", "Дождь"),
-                    ["Servers"] = make_entry("服务器", "서버", "Servidores", "Серверы"),
-                    ["Fonts"] = make_entry("字体", "글꼴", "Fuentes", "Шрифты"),
-                    ["Premium"] = make_entry("高级", "프리미엄", "Premium", "Премиум"),
-                    ["Auto"] = make_entry("自动", "자동", "Automático", "Авто"),
-                    ["English"] = make_entry("英语", "영어", "Inglés", "Английский"),
-                    ["Chinese"] = make_entry("中文", "중국어", "Chino", "Китайский"),
-                    ["Korean"] = make_entry("韩语", "한국어", "Coreano", "Корейский"),
-                    ["Spanish"] = make_entry("西班牙语", "스페인어", "Español", "Испанский"),
-                    ["Russian"] = make_entry("俄语", "러시아어", "Ruso", "Русский"),
-                    ["Search.."] = make_entry("搜索..", "검색..", "Buscar..", "Поиск.."),
-                    ["Are you sure?"] = make_entry("确定吗？", "확실합니까?", "¿Estás seguro?", "Вы уверены?"),
-                    ["Yes"] = make_entry("是", "예", "Sí", "Да"),
-                    ["No"] = make_entry("否", "아니오", "No", "Нет"),
+                    ["Unload"] = make_entry("å¸è½½", "ì–¸ë¡œë“œ", "Descargar", "Ð’Ñ‹Ð³Ñ€ÑƒÐ·Ð¸Ñ‚ÑŒ"),
+                    ["Reset Positions"] = make_entry("é‡ç½®ä½ç½®", "ìœ„ì¹˜ ì´ˆê¸°í™”", "Restablecer posiciones", "Ð¡Ð±Ñ€Ð¾ÑÐ¸Ñ‚ÑŒ Ð¿Ð¾Ð·Ð¸Ñ†Ð¸Ð¸"),
+                    ["Menu Setting"] = make_entry("èœå•è®¾ç½®", "ë©”ë‰´ ì„¤ì •", "Ajustes del menÃº", "ÐÐ°ÑÑ‚Ñ€Ð¾Ð¹ÐºÐ¸ Ð¼ÐµÐ½ÑŽ"),
+                    ["Menu Keybind"] = make_entry("èœå•å¿«æ·é”®", "ë©”ë‰´ í‚¤", "Tecla del menÃº", "ÐšÐ»Ð°Ð²Ð¸ÑˆÐ° Ð¼ÐµÐ½ÑŽ"),
+                    ["Background Transparency"] = make_entry("èƒŒæ™¯é€æ˜Žåº¦", "ë°°ê²½ íˆ¬ëª…ë„", "Transparencia del fondo", "ÐŸÑ€Ð¾Ð·Ñ€Ð°Ñ‡Ð½Ð¾ÑÑ‚ÑŒ Ñ„Ð¾Ð½Ð°"),
+                    ["Show Watermark"] = make_entry("æ˜¾ç¤ºæ°´å°", "ì›Œí„°ë§ˆí¬ í‘œì‹œ", "Mostrar marca de agua", "ÐŸÐ¾ÐºÐ°Ð·Ð°Ñ‚ÑŒ Ð²Ð¾Ð´ÑÐ½Ð¾Ð¹ Ð·Ð½Ð°Ðº"),
+                    ["Show Keybind List"] = make_entry("æ˜¾ç¤ºæŒ‰é”®åˆ—è¡¨", "í‚¤ë°”ì¸ë“œ ëª©ë¡", "Mostrar lista de atajos", "ÐŸÐ¾ÐºÐ°Ð·Ð°Ñ‚ÑŒ ÑÐ¿Ð¸ÑÐ¾Ðº ÐºÐ»Ð°Ð²Ð¸Ñˆ"),
+                    ["Show Menu Button"] = make_entry("æ˜¾ç¤ºèœå•æŒ‰é’®", "ë©”ë‰´ ë²„íŠ¼ í‘œì‹œ", "Mostrar botÃ³n del menÃº", "ÐŸÐ¾ÐºÐ°Ð·Ð°Ñ‚ÑŒ ÐºÐ½Ð¾Ð¿ÐºÑƒ Ð¼ÐµÐ½ÑŽ"),
+                    ["Background Darken"] = make_entry("èƒŒæ™¯å˜æš—", "ë°°ê²½ ì–´ë‘¡ê²Œ", "Oscurecer fondo", "Ð—Ð°Ñ‚ÐµÐ¼Ð½ÐµÐ½Ð¸Ðµ Ñ„Ð¾Ð½Ð°"),
+                    ["Background Effect"] = make_entry("èƒŒæ™¯æ•ˆæžœ", "ë°°ê²½ íš¨ê³¼", "Efecto de fondo", "Ð­Ñ„Ñ„ÐµÐºÑ‚ Ñ„Ð¾Ð½Ð°"),
+                    ["Safe Mode"] = make_entry("å®‰å…¨æ¨¡å¼", "ì•ˆì „ ëª¨ë“œ", "Modo seguro", "Ð‘ÐµÐ·Ð¾Ð¿Ð°ÑÐ½Ñ‹Ð¹ Ñ€ÐµÐ¶Ð¸Ð¼"),
+                    ["Auto Save Config"] = make_entry("è‡ªåŠ¨ä¿å­˜é…ç½®", "ìžë™ ì €ìž¥", "Guardar config auto", "ÐÐ²Ñ‚Ð¾ÑÐ¾Ñ…Ñ€Ð°Ð½ÐµÐ½Ð¸Ðµ"),
+                    ["Language"] = make_entry("è¯­è¨€", "ì–¸ì–´", "Idioma", "Ð¯Ð·Ñ‹Ðº"),
+                    ["Themes"] = make_entry("ä¸»é¢˜", "í…Œë§ˆ", "Temas", "Ð¢ÐµÐ¼Ñ‹"),
+                    ["Configurations"] = make_entry("é…ç½®", "êµ¬ì„±", "Configuraciones", "ÐšÐ¾Ð½Ñ„Ð¸Ð³ÑƒÑ€Ð°Ñ†Ð¸Ð¸"),
+                    ["Configs"] = make_entry("é…ç½®", "êµ¬ì„±", "Configs", "ÐšÐ¾Ð½Ñ„Ð¸Ð³Ð¸"),
+                    ["Menu"] = make_entry("èœå•", "ë©”ë‰´", "MenÃº", "ÐœÐµÐ½ÑŽ"),
+                    ["General"] = make_entry("å¸¸è§„", "ì¼ë°˜", "General", "ÐžÐ±Ñ‰ÐµÐµ"),
+                    ["Appearance"] = make_entry("å¤–è§‚", "ì™¸ê´€", "Apariencia", "Ð’Ð½ÐµÑˆÐ½Ð¸Ð¹ Ð²Ð¸Ð´"),
+                    ["Colors"] = make_entry("é¢œè‰²", "ìƒ‰ìƒ", "Colores", "Ð¦Ð²ÐµÑ‚Ð°"),
+                    ["Manage"] = make_entry("ç®¡ç†", "ê´€ë¦¬", "Gestionar", "Ð£Ð¿Ñ€Ð°Ð²Ð»ÐµÐ½Ð¸Ðµ"),
+                    ["Settings"] = make_entry("è®¾ç½®", "ì„¤ì •", "Ajustes", "ÐÐ°ÑÑ‚Ñ€Ð¾Ð¹ÐºÐ¸"),
+                    ["None"] = make_entry("æ— ", "ì—†ìŒ", "Ninguno", "ÐÐµÑ‚"),
+                    ["Snow"] = make_entry("é›ª", "ëˆˆ", "Nieve", "Ð¡Ð½ÐµÐ³"),
+                    ["Rain"] = make_entry("é›¨", "ë¹„", "Lluvia", "Ð”Ð¾Ð¶Ð´ÑŒ"),
+                    ["Servers"] = make_entry("æœåŠ¡å™¨", "ì„œë²„", "Servidores", "Ð¡ÐµÑ€Ð²ÐµÑ€Ñ‹"),
+                    ["Fonts"] = make_entry("å­—ä½“", "ê¸€ê¼´", "Fuentes", "Ð¨Ñ€Ð¸Ñ„Ñ‚Ñ‹"),
+                    ["Premium"] = make_entry("é«˜çº§", "í”„ë¦¬ë¯¸ì—„", "Premium", "ÐŸÑ€ÐµÐ¼Ð¸ÑƒÐ¼"),
+                    ["Auto"] = make_entry("è‡ªåŠ¨", "ìžë™", "AutomÃ¡tico", "ÐÐ²Ñ‚Ð¾"),
+                    ["English"] = make_entry("è‹±è¯­", "ì˜ì–´", "InglÃ©s", "ÐÐ½Ð³Ð»Ð¸Ð¹ÑÐºÐ¸Ð¹"),
+                    ["Chinese"] = make_entry("ä¸­æ–‡", "ì¤‘êµ­ì–´", "Chino", "ÐšÐ¸Ñ‚Ð°Ð¹ÑÐºÐ¸Ð¹"),
+                    ["Korean"] = make_entry("éŸ©è¯­", "í•œêµ­ì–´", "Coreano", "ÐšÐ¾Ñ€ÐµÐ¹ÑÐºÐ¸Ð¹"),
+                    ["Spanish"] = make_entry("è¥¿ç­ç‰™è¯­", "ìŠ¤íŽ˜ì¸ì–´", "EspaÃ±ol", "Ð˜ÑÐ¿Ð°Ð½ÑÐºÐ¸Ð¹"),
+                    ["Russian"] = make_entry("ä¿„è¯­", "ëŸ¬ì‹œì•„ì–´", "Ruso", "Ð ÑƒÑÑÐºÐ¸Ð¹"),
+                    ["Search.."] = make_entry("æœç´¢..", "ê²€ìƒ‰..", "Buscar..", "ÐŸÐ¾Ð¸ÑÐº.."),
+                    ["Are you sure?"] = make_entry("ç¡®å®šå—ï¼Ÿ", "í™•ì‹¤í•©ë‹ˆê¹Œ?", "Â¿EstÃ¡s seguro?", "Ð’Ñ‹ ÑƒÐ²ÐµÑ€ÐµÐ½Ñ‹?"),
+                    ["Yes"] = make_entry("æ˜¯", "ì˜ˆ", "SÃ­", "Ð”Ð°"),
+                    ["No"] = make_entry("å¦", "ì•„ë‹ˆì˜¤", "No", "ÐÐµÑ‚"),
                 },
             }
 
@@ -745,7 +745,7 @@ local Library; do
                     or (type(getthreadcontext) == "function" and getthreadcontext)
 
                 local Apply = function()
-                    -- PropertyChangedSignal runs at identity 2; HiddenUI Instance access needs Plugin (≥3/8).
+                    -- PropertyChangedSignal runs at identity 2; HiddenUI Instance access needs Plugin (â‰¥3/8).
                     local OldIdent = type(GetIdent) == "function" and GetIdent() or 2
                     if type(SetIdent) == "function" then
                         pcall(SetIdent, 8)
@@ -11431,7 +11431,7 @@ end})
                 Items.Name.Instance.Text = Config and Config.Name or "No Config Selected"
                 Library:SetRich(Items.Creator, Config and ("by <text>" .. Config.Creator .. "</text>") or "Pick a config from the list")
 
-                -- Paid marketplace listings only — free/personal sync configs stay clean.
+                -- Paid marketplace listings only â€” free/personal sync configs stay clean.
                 Items.Badge.Instance.Visible = Config ~= nil and Config.Paid == true and not Mobile
                 Items.BadgeIcon.Instance.Image = Images.CrownSmall
                 Items.BadgeTitle.Instance.Text = "Paid"
@@ -11987,14 +11987,14 @@ end})
                 Library:Create("UIListLayout", {Parent = PItems.TagList.Instance; Padding = UDim.new(0, 6); Wraps = true; FillDirection = Enum.FillDirection.Horizontal; SortOrder = Enum.SortOrder.LayoutOrder})
 
                 PItems.ShowcaseField = CreateField("YouTube", 300, 9)
-                PItems.Showcase = CreateInput(PItems.ShowcaseField.Frame, {Size = Pos(1, 0, 0, 28); Placeholder = "https://youtu.be/…"; Max = 300; Changed = function(Text)
+                PItems.Showcase = CreateInput(PItems.ShowcaseField.Frame, {Size = Pos(1, 0, 0, 28); Placeholder = "https://youtu.be/â€¦"; Max = 300; Changed = function(Text)
                     PItems.ShowcaseField.Counter.Instance.Text = (utf8.len(Text) or 0) .. "/300"
                 end})
 
                 PItems.ImageField = CreateField("Images", MaxImages, 10)
                 PItems.ImageAdd = Library:Create("Frame", {Parent = PItems.ImageField.Frame.Instance; LayoutOrder = 2; BackgroundTransparency = 1; Size = Pos(1, 0, 0, 28)})
                 Library:Create("UIListLayout", {Parent = PItems.ImageAdd.Instance; Padding = UDim.new(0, 8); FillDirection = Enum.FillDirection.Horizontal; SortOrder = Enum.SortOrder.LayoutOrder; VerticalAlignment = Enum.VerticalAlignment.Center})
-                PItems.Image = CreateInput(PItems.ImageAdd, {LayoutOrder = 1; Size = Pos(0, 0, 1, 0); Fill = true; Placeholder = "https://… image link, press Enter"; Max = 500; Enter = function()
+                PItems.Image = CreateInput(PItems.ImageAdd, {LayoutOrder = 1; Size = Pos(0, 0, 1, 0); Fill = true; Placeholder = "https://â€¦ image link, press Enter"; Max = 500; Enter = function()
                     Popup.AddImage()
                 end})
                 PItems.AddImage = Library:Create("TextButton", {Parent = PItems.ImageAdd.Instance; LayoutOrder = 2; BackgroundColor3 = Preset.Accent; Size = Offset(28, 28)}):Themify("Accent", "BackgroundColor3"):AccentBox()
@@ -12018,7 +12018,7 @@ end})
 
                 local ShortUrl = function(Url)
                     if utf8.len(Url) and utf8.len(Url) > 28 then
-                        return string.sub(Url, 1, 25) .. "…"
+                        return string.sub(Url, 1, 25) .. "â€¦"
                     end
 
                     return Url
